@@ -37,7 +37,7 @@ export interface DeviceReadings {
 }
 
 export type LinkState = 'disconnected' | 'connecting' | 'connected' | 'lost' | 'error';
-export type BleErrorCode = 'unsupported' | 'insecure' | 'cancelled' | 'denied' | 'gatt' | 'noProtocol' | 'badUuid' | 'unknown';
+export type BleErrorCode = 'unsupported' | 'insecure' | 'cancelled' | 'denied' | 'gatt' | 'noProtocol' | 'badUuid' | 'badBridgeUrl' | 'bridge' | 'unknown';
 
 /** Ergebnis der GATT-Service-Erkennung (nur freigegebene Services, rein lesend aufgelistet). */
 export interface GattServiceInfo {

@@ -15,6 +15,8 @@ export interface Settings {
   wheelMm: number;
   /** Zusätzliche Service-UUIDs aus offizieller Hersteller-Dokumentation (nur zum Auflisten/Lesen freigeben). */
   extraUuids: string;
+  /** WebSocket-URL einer Bluetooth-Bridge (ws:// oder wss://), z. B. für iPhone. */
+  bridgeUrl: string;
   appMode: AppMode;
   home: Place | null;
 }
@@ -33,6 +35,7 @@ const DEFAULTS: Settings = {
   fullRangeKm: 25,
   wheelMm: 0,
   extraUuids: '',
+  bridgeUrl: '',
   appMode: 'demo',
   home: null,
 };

@@ -259,7 +259,7 @@ export default function App() {
           {/* Mitte: Geschwindigkeit, Navigationsassistent */}
           <div className="order-1 flex flex-col gap-3 lg:order-2 lg:min-h-0 lg:overflow-y-auto">
             <SpeedPanel speed={vehicle.speedKmh} mode={vehicle.mode} unit={s.speedUnit} demo={demo} onDemoMode={setDemoMode} />
-            {!demo && ble.link.state !== 'connected' && <ConnectionPanel link={ble.link} moving={moving} extraUuids={s.extraUuids} onExtraUuids={(extraUuids) => set({ extraUuids })} wheelMm={s.wheelMm} />}
+            {!demo && ble.link.state !== 'connected' && <ConnectionPanel link={ble.link} moving={moving} extraUuids={s.extraUuids} onExtraUuids={(extraUuids) => set({ extraUuids })} wheelMm={s.wheelMm} bridgeUrl={s.bridgeUrl} onBridgeUrl={(bridgeUrl) => set({ bridgeUrl })} />}
             <NavPanel
               status={nav.status}
               route={nav.route}
@@ -284,7 +284,7 @@ export default function App() {
               onLoadChargers={loadChargers}
               onSetError={nav.setError}
             />
-            {!demo && ble.link.state === 'connected' && <ConnectionPanel link={ble.link} moving={moving} extraUuids={s.extraUuids} onExtraUuids={(extraUuids) => set({ extraUuids })} wheelMm={s.wheelMm} />}
+            {!demo && ble.link.state === 'connected' && <ConnectionPanel link={ble.link} moving={moving} extraUuids={s.extraUuids} onExtraUuids={(extraUuids) => set({ extraUuids })} wheelMm={s.wheelMm} bridgeUrl={s.bridgeUrl} onBridgeUrl={(bridgeUrl) => set({ bridgeUrl })} />}
           </div>
 
           {/* Rechts: Karte */}
