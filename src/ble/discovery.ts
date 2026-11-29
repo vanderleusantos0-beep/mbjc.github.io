@@ -34,12 +34,23 @@ function propsOf(p: BluetoothCharacteristicProperties): string[] {
   return out;
 }
 
-export async function discoverServices(server: BluetoothRemoteGATTServer): Promise<GattServiceInfo[]> {
+export async function discoverServices(server: BluetoothRemoteGATTServer, known: BluetoothServiceUUID[] = []): Promise<GattServiceInfo[]> {
   let services: BluetoothRemoteGATTService[] = [];
   try {
     services = await server.getPrimaryServices();
   } catch {
     services = [];
+  }
+  // Manche Browser-Implementierungen (z. B. iOS-Browser mit Web-Bluetooth-Unterstützung) liefern bei der
+  // Sammelabfrage nichts oder werfen einen Fehler: dann einzeln die freigegebenen Services abfragen.
+  if (services.length === 0) {
+    for (const uuid of known) {
+      try {
+        services.push(await server.getPrimaryService(uuid));
+      } catch {
+        /* Service nicht vorhanden oder nicht freigegeben */
+      }
+    }
   }
   const out: GattServiceInfo[] = [];
   for (const s of services) {
