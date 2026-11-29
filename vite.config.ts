@@ -1,10 +1,6 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 
-export default defineConfig({
-  base: '/mbjc.github.io/',
-  plugins: [react()],
-  server: {
-    host: true
-  }
-});
+// Web Bluetooth und Geolocation brauchen HTTPS (localhost ist ausgenommen).
+// BASE_PATH wird nur beim GitHub-Pages-Build gesetzt (z. B. /repo-name/); lokal bleibt es '/'.
+export default defineConfig({ base: process.env.BASE_PATH ?? '/', plugins: [react()], server: { host: true } });

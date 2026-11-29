@@ -49,8 +49,20 @@ Mehrere passende Standard-Adapter laufen gleichzeitig. Ein Hersteller-Adapter mi
 ## Externe Dienste (benötigen Internet)
 Kartenkacheln (OpenStreetMap), Routing (routing.openstreetmap.de, Fahrradprofil), Suche (Nominatim), Ladestationen (Overpass). Für Produktivbetrieb eigene Instanzen oder Anbieter mit passender Nutzungsvereinbarung verwenden.
 
-## iOS / Safari (Bridge-Architektur)
-Safari und alle iOS-Browser unterstützen Web Bluetooth nicht. Die Oberfläche trennt Datenquelle und Anzeige bereits: Alles läuft über `DeviceReadings` (siehe `src/types.ts`) und `LinkInfo`. Eine native App oder ein lokaler Bridge-Dienst übernimmt dort BLE und liefert dieselben Werte (z. B. per WebSocket) – dafür muss nur ein weiterer Transport neben `BluetoothManager` ergänzt werden, der `DeviceReadings` einspeist. **Dieser Transport ist noch nicht implementiert**; die App zeigt unter iOS nur den Hinweis.
+## iOS / Safari und Bluetooth-Bridge
+Safari und alle iOS-Browser außer speziellen Web-Bluetooth-Browsern (z. B. Bluefy) unterstützen Web Bluetooth nicht. Als Alternative nimmt das Dashboard Werte von einer **Bluetooth-Bridge** per WebSocket entgegen (`src/ble/bridge.ts`, Eingabe unter *Erweitert* im Verbindungs-Panel). Die Bridge – ein lokaler Dienst oder eine native App – spricht mit dem Roller; das Dashboard kennt weder Hersteller-UUIDs noch Verschlüsselung.
+
+Nachrichten (JSON, mindestens alle 5 s; nach 10 s Stille gilt die Verbindung als verloren und wird 3× neu versucht):
+```json
+{"type":"readings","readings":{"batteryPct":80,"speedKmh":12.3,"odometerKm":1234.5,"mode":"ECO","errors":["<Code unverändert>"]},"model":"…"}
+{"type":"reset"}
+```
+Gültig sind `batteryPct` 0–100, `speedKmh` 0–100, `rangeKm`, `odometerKm`, `temperatureC`, `mode` (ECO/NORMAL/SPORT) und `errors` (Codes werden unverändert angezeigt). Ungültige Werte und Pakete werden verworfen, fehlende Felder erscheinen als `N/V`. Werte der Bridge werden als `ROLLER` gekennzeichnet – die Bridge steht dafür ein. Auf HTTPS-Seiten (GitHub Pages) verlangt der Browser `wss://`; unter Safari gilt das auch für lokale Adressen.
 
 ## Getestet / nicht getestet
 Geprüft: Syntax aller Quelldateien, Vollständigkeit der DE/EN-Texte, CSC-Parser (inkl. Überlauf) und UUID-Parser per Testskript. **Nicht** geprüft: `npm run build` und der Betrieb mit einem echten Roller – beides war in der Entwicklungsumgebung nicht möglich (kein Paketzugriff, keine Bluetooth-Hardware).
+
+## Veröffentlichen mit GitHub Pages
+1. Neues Repository auf github.com anlegen, den Projektinhalt hochladen (Branch `main`).
+2. Repository → Settings → Pages → Source: **GitHub Actions**.
+3. Jeder Push auf `main` baut (`.github/workflows/deploy.yml`) und veröffentlicht unter `https://<name>.github.io/<repo>/` (HTTPS, wie Web Bluetooth es braucht).
