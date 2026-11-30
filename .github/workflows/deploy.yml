@@ -18,11 +18,14 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
       - run: npm install
-      - run: npm run build
-        env:
-          BASE_PATH: /${{ github.event.repository.name }}/
+      - name: Build
+        run: |
+          case "${{ github.event.repository.name }}" in
+            *.github.io) export BASE_PATH=/ ;;
+            *) export BASE_PATH=/${{ github.event.repository.name }}/ ;;
+          esac
+          npm run build
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
